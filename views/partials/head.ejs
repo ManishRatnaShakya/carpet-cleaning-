@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= meta.title %></title>
+<meta name="description" content="<%= meta.description %>">
+<% if (meta.robots) { %><meta name="robots" content="<%= meta.robots %>"><% } %>
+<link rel="canonical" href="<%= meta.canonical %>">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_AU">
+<meta property="og:site_name" content="<%= s.businessName %>">
+<meta property="og:title" content="<%= meta.title %>">
+<meta property="og:description" content="<%= meta.description %>">
+<meta property="og:url" content="<%= meta.canonical %>">
+<meta property="og:image" content="<%= base %>/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2f5d2a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
+<% meta.schema.forEach(function (j) { %><script type="application/ld+json" nonce="<%= nonce %>"><%- JSON.stringify(j).replace(/</g, '\\u003c') %></script>
+<% }) %><% if (s.gaId) { %><script async src="https://www.googletagmanager.com/gtag/js?id=<%= s.gaId %>" nonce="<%= nonce %>"></script>
+<script nonce="<%= nonce %>">window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','<%= s.gaId %>');</script><% } %>
+<script src="/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/" aria-label="<%= s.businessName %> home">
+      <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="20" r="10.5" fill="none" stroke="currentColor" stroke-width="3" opacity=".55"/><circle cx="20" cy="20" r="3.5" fill="currentColor"/></svg>
+      <span><%= s.businessName %></span>
+    </a>
+    <button class="menu" data-menu aria-controls="nav" aria-expanded="false">Menu</button>
+    <nav id="nav" class="nav" aria-label="Main">
+      <a href="/services"<%- path.indexOf('/services') === 0 ? ' aria-current="page"' : '' %>>Services</a>
+      <a href="/our-work"<%- path === '/our-work' ? ' aria-current="page"' : '' %>>Our work</a>
+      <a href="/clients"<%- path === '/clients' ? ' aria-current="page"' : '' %>>Clients</a>
+      <a href="/areas"<%- path === '/areas' || path.indexOf('/carpet-cleaning-') === 0 ? ' aria-current="page"' : '' %>>Suburbs</a>
+      <a href="/about"<%- path === '/about' ? ' aria-current="page"' : '' %>>About</a>
+      <a class="nav-call" href="<%= telHref(s.phone) %>">Call <%= s.phone %></a>
+      <a href="/contact"<%- path === '/contact' ? ' aria-current="page"' : '' %>>Contact</a>
+      <a class="btn btn-sm" href="/book">Book online</a>
+    </nav>
+  </div>
+</header>
+<main id="main">

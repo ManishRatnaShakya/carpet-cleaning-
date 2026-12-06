@@ -1,0 +1,15 @@
+<%- include('partials/head') %>
+<section class="phead"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> Services</nav>
+  <h1><span class="h1-light">Cleaning</span> <span class="h1-bold">services</span></h1>
+  <p class="lede">Every job starts with an inspection and a fixed price. Pick a service to see what is included.</p>
+</div></section>
+<section class="sec"><div class="wrap">
+  <ul class="svc"><% services.forEach(function (x) { %>
+    <li><a href="/services/<%= x.slug %>"><h2 class="h3"><%= x.name %></h2><p><%= x.short %></p>
+    <% if (s.showPrices === 'yes' && Number(x.priceFrom) > 0) { %><span class="svc-price">from <b>$<%= x.priceFrom %></b> <%= x.priceUnit %></span><% } %></a></li>
+  <% }) %></ul>
+  <% if (s.showPrices === 'yes') { %><p class="note">Prices are starting points including GST. Your quote depends on room size, carpet condition and access.</p><% } %>
+</div></section>
+<%- include('partials/cta') %>
+<%- include('partials/foot') %>

@@ -1,0 +1,31 @@
+<%- include('partials/head') %>
+<section class="phead"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> <a href="/services">Services</a> <span>/</span> <%= x.name %></nav>
+  <h1 class="h1-page"><%= x.name %> in <%= s.suburb %></h1>
+  <p class="lede"><%= x.short %></p>
+  <div class="hero-act">
+    <a class="btn" href="/book?service=<%= encodeURIComponent(x.name) %>">Book this online</a>
+    <a class="btn btn-line" href="<%= telHref(s.phone) %>">Call <%= s.phone %></a>
+  </div>
+</div></section>
+<section class="sec"><div class="wrap two">
+  <div class="prose">
+    <% lines(x.body).forEach(function (p) { %><p><%= p %></p><% }) %>
+    <% if (work.length) { %><h2>Recent <%= x.name.toLowerCase() %> jobs</h2><div class="ba-grid ba-grid-2"><% work.forEach(function (p) { %><%- include('partials/ba', { p: p }) %><% }) %></div><% } %>
+  </div>
+  <aside class="card-side">
+    <% if (s.showPrices === 'yes' && Number(x.priceFrom) > 0) { %><p class="price">from <b>$<%= x.priceFrom %></b> <%= x.priceUnit %></p><p class="note">Including GST. Fixed quote before we start.</p><% } %>
+    <h2 class="h3">What is included</h2>
+    <ul class="ticks ticks-col"><% lines(x.includes).forEach(function (t) { %><li><%= t %></li><% }) %></ul>
+    <h2 class="h3">Our guarantee</h2>
+    <p><%= s.guarantee %></p>
+  </aside>
+</div></section>
+<section class="sec sec-tint"><div class="wrap two">
+  <div><h2>Where we do <%= x.name.toLowerCase() %></h2>
+    <ul class="areas"><% areas.forEach(function (a) { %><li><a href="/carpet-cleaning-<%= a.slug %>"><%= a.name %></a></li><% }) %></ul></div>
+  <div><h2>Other services</h2>
+    <ul class="links"><% others.forEach(function (o) { %><li><a href="/services/<%= o.slug %>"><%= o.name %></a></li><% }) %></ul></div>
+</div></section>
+<%- include('partials/cta', { ctaQuery: '?service=' + encodeURIComponent(x.name) }) %>
+<%- include('partials/foot') %>

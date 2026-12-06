@@ -1,0 +1,11 @@
+<%- include('top', { title: 'Settings' }) %>
+<header class="phead"><h1>Settings</h1></header>
+<form method="post" action="/admin/settings" class="form">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <% groups.forEach(function (g) { %><fieldset class="panel"><legend><%= g.title %></legend>
+    <% if (g.note) { %><p class="help"><%= g.note %></p><% } %>
+    <% g.fields.forEach(function (f) { %><%- include('field', { f: f, v: s[f.name] === undefined ? '' : s[f.name], options: {} }) %><% }) %>
+  </fieldset><% }) %>
+  <div class="row sticky"><button class="btn">Save settings</button></div>
+</form>
+<%- include('bottom') %>

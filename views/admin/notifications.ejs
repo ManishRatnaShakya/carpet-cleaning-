@@ -1,0 +1,13 @@
+<%- include('top', { title: 'Notifications' }) %>
+<header class="phead"><h1>Notifications</h1></header>
+<% if (!mailOn) { %><p class="flash flash-bad">Email is not set up on this server, so customers are not receiving these yet. Add the SMTP settings from the README and restart. Until then, phone the customer or send them their booking link yourself.</p><% } %>
+<% if (!items.length) { %><p class="empty panel">No notifications yet. One is created each time a booking is requested, quoted, changed, confirmed or cancelled.</p><% } else { %>
+<div class="panel pad0"><table><thead><tr><th>When</th><th>To</th><th>Subject</th><th>Result</th></tr></thead><tbody>
+<% items.forEach(function (n) { %><tr>
+  <td><%= new Date(n.at).toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Perth' }) %></td>
+  <td><%= n.to %></td>
+  <td><% if (n.bookingId) { %><a href="/admin/bookings/<%= n.bookingId %>"><%= n.subject %></a><% } else { %><%= n.subject %><% } %><details><summary>Read message</summary><pre><%= n.text %></pre></details></td>
+  <td><span class="st <%= n.sent ? 'st-won' : n.pending ? 'st-quoted' : 'st-lost' %>"><%= n.sent ? 'sent' : n.pending ? 'sending' : 'not sent' %></span><% if (n.error) { %><small><%= n.error %></small><% } %></td>
+</tr><% }) %>
+</tbody></table></div><% } %>
+<%- include('bottom') %>

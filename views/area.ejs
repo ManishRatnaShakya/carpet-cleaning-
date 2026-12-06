@@ -1,0 +1,33 @@
+<%- include('partials/head') %>
+<section class="phead"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> <a href="/areas">Suburbs</a> <span>/</span> <%= a.name %></nav>
+  <h1 class="h1-page">Carpet cleaning <%= a.name %></h1>
+  <p class="lede"><%= a.intro || (s.businessName + ' cleans carpets, rugs and lounges in ' + a.name + (a.postcode ? ' ' + a.postcode : '') + '. Fixed quotes before we start, and a free re-clean if a treated spot comes back.') %></p>
+  <div class="hero-act">
+    <a class="btn" href="/book?suburb=<%= encodeURIComponent(a.name) %>">Book online in <%= a.name %></a>
+    <a class="btn btn-line" href="<%= telHref(s.phone) %>">Call <%= s.phone %></a>
+  </div>
+</div></section>
+<section class="sec"><div class="wrap two">
+  <div class="prose">
+    <% if (a.localNotes) { %><h2>Cleaning carpet in <%= a.name %></h2><p><%= a.localNotes %></p><% } %>
+    <h2>Services in <%= a.name %></h2>
+    <ul class="svc svc-tight"><% services.forEach(function (x) { %>
+      <li><a href="/services/<%= x.slug %>"><h3><%= x.name %></h3><p><%= x.short %></p>
+      <% if (s.showPrices === 'yes' && Number(x.priceFrom) > 0) { %><span class="svc-price">from <b>$<%= x.priceFrom %></b> <%= x.priceUnit %></span><% } %></a></li>
+    <% }) %></ul>
+    <% if (work.length) { %><h2>Jobs in <%= a.name %></h2><div class="ba-grid ba-grid-2"><% work.forEach(function (p) { %><%- include('partials/ba', { p: p }) %><% }) %></div><% } %>
+  </div>
+  <aside class="card-side">
+    <h2 class="h3">Our guarantee</h2><p><%= s.guarantee %></p>
+    <h2 class="h3">Why <%= a.name %> customers book us</h2>
+    <ul class="ticks ticks-col"><% lines(s.trustPoints).forEach(function (t) { %><li><%= t %></li><% }) %></ul>
+    <h2 class="h3">Nearby suburbs</h2>
+    <ul class="areas"><% nearby.forEach(function (n) { %><li><a href="/carpet-cleaning-<%= n.slug %>"><%= n.name %></a></li><% }) %></ul>
+  </aside>
+</div></section>
+<% if (faqs.length) { %><section class="sec sec-tint"><div class="wrap narrow"><h2>Common questions</h2>
+  <div class="faq"><% faqs.forEach(function (f) { %><details><summary><%= f.question %></summary><p><%= f.answer %></p></details><% }) %></div>
+</div></section><% } %>
+<%- include('partials/cta', { ctaQuery: '?suburb=' + encodeURIComponent(a.name), ctaTitle: 'Carpet cleaning in ' + a.name + ', quoted before we arrive.' }) %>
+<%- include('partials/foot') %>

@@ -1,0 +1,27 @@
+<%- include('top', { title: 'Leads' }) %>
+<header class="phead"><h1>Leads</h1><a class="btn btn-line" href="/admin/leads.csv">Download CSV</a></header>
+<nav class="tabs" aria-label="Filter by status">
+  <a href="/admin/leads"<%- !filter ? ' aria-current="page"' : '' %>>All (<%= total %>)</a>
+  <% STATUSES.forEach(function (st) { %><a href="/admin/leads?status=<%= st %>"<%- filter === st ? ' aria-current="page"' : '' %>><%= st.charAt(0).toUpperCase() + st.slice(1) %></a><% }) %>
+</nav>
+<% if (!leads.length) { %><p class="empty panel"><%= filter ? 'No leads with this status.' : 'No quote requests yet. They appear here as soon as someone sends the form on the website.' %></p><% } %>
+<% leads.forEach(function (l) { %>
+<article class="lead panel" id="<%= l.id %>">
+  <div class="lead-main">
+    <h2><%= l.name %> <span class="st st-<%= l.status %>"><%= l.status %></span></h2>
+    <p class="lead-meta"><a href="tel:<%= l.phone.replace(/[^0-9+]/g, '') %>"><%= l.phone %></a><% if (l.email) { %> <a href="mailto:<%= l.email %>"><%= l.email %></a><% } %></p>
+    <p class="muted"><%= [l.service || 'Service not specified', l.suburb, new Date(l.createdAt).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Australia/Perth' }), 'from ' + l.source].filter(Boolean).join(' / ') %></p>
+    <% if (l.message) { %><p class="lead-msg"><%= l.message %></p><% } %>
+  </div>
+  <form method="post" action="/admin/leads/<%= l.id %>" class="lead-form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label for="st-<%= l.id %>">Status</label>
+    <select id="st-<%= l.id %>" name="status"><% STATUSES.forEach(function (st) { %><option value="<%= st %>"<%= l.status === st ? ' selected' : '' %>><%= st.charAt(0).toUpperCase() + st.slice(1) %></option><% }) %></select>
+    <label for="n-<%= l.id %>">Notes</label>
+    <textarea id="n-<%= l.id %>" name="notes" rows="2"><%= l.notes %></textarea>
+    <div class="row"><button class="btn">Save lead</button>
+    <button class="linkbtn danger" formaction="/admin/leads/<%= l.id %>/delete" data-confirm="Delete this lead from <%= l.name %>? This cannot be undone.">Delete</button></div>
+  </form>
+</article>
+<% }) %>
+<%- include('bottom') %>

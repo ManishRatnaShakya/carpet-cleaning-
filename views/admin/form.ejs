@@ -1,0 +1,14 @@
+<%- include('top', { title: (isNew ? 'Add ' : 'Edit ') + c.singular.toLowerCase() }) %>
+<header class="phead"><h1><%= isNew ? 'Add ' + c.singular.toLowerCase() : item[c.titleField] %></h1><a href="/admin/c/<%= col %>">Back to <%= c.label.toLowerCase() %></a></header>
+<form method="post" action="/admin/c/<%= col %>/<%= isNew ? 'new' : item.id %>" enctype="multipart/form-data" class="panel form">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <% c.fields.forEach(function (f) { %><%- include('field', { f: f, v: item[f.name] === undefined ? '' : item[f.name], options: options }) %><% }) %>
+  <div class="f f-row">
+    <div><label for="f-order">Position in list</label><input id="f-order" name="order" type="number" value="<%= item.order %>"></div>
+    <label class="chk"><input type="checkbox" name="published"<%= item.published !== 'no' ? ' checked' : '' %>> Show on website</label>
+    <% if (c.hasSample && !isNew) { %><label class="chk"><input type="checkbox" name="sample"<%= item.sample === 'yes' ? ' checked' : '' %>> This is sample content (shows a "sample" note on the site)</label><% } %>
+  </div>
+  <div class="row"><button class="btn">Save <%= c.singular.toLowerCase() %></button>
+  <% if (!isNew) { %><button class="linkbtn danger" formaction="/admin/c/<%= col %>/<%= item.id %>/delete" data-confirm="Delete &quot;<%= item[c.titleField] %>&quot;? This cannot be undone.">Delete</button><% } %></div>
+</form>
+<%- include('bottom') %>

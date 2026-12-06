@@ -1,0 +1,119 @@
+<%- include('partials/head') %>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1><span class="h1-light"><%= s.heroLineLight %></span> <span class="h1-bold"><%= s.heroLineBold %></span></h1>
+      <p class="lede"><%= s.heroSub %></p>
+      <div class="hero-act">
+        <a class="btn" href="/book">Book online</a>
+        <a class="btn btn-line" href="<%= telHref(s.phone) %>">Call <%= s.phone %></a>
+      </div>
+      <ul class="ticks"><% lines(s.trustPoints).forEach(function (t) { %><li><%= t %></li><% }) %></ul>
+    </div>
+    <div class="stage">
+      <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="stage-canvas" data-hero3d></div>
+      <p class="stage-hint">Drag to turn the carpet</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="services">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>What we clean</h2>
+      <p>Carpet is most of our work, and the same van handles rugs, lounges and tiled floors on the same visit.</p>
+    </div>
+    <ul class="svc">
+      <% services.forEach(function (x) { %>
+      <li>
+        <a href="/services/<%= x.slug %>">
+          <h3><%= x.name %></h3>
+          <p><%= x.short %></p>
+          <% if (s.showPrices === 'yes' && Number(x.priceFrom) > 0) { %><span class="svc-price">from <b>$<%= x.priceFrom %></b> <%= x.priceUnit %></span><% } %>
+        </a>
+      </li>
+      <% }) %>
+    </ul>
+  </div>
+</section>
+
+<section class="spread">
+  <div class="wrap spread-grid">
+    <div class="spread-main">
+      <h2>How a clean goes</h2>
+      <ol class="steps">
+        <li><h3>Inspect</h3><p>We check the fibre, test any stains and tell you what will and will not come out. You get a fixed price before anything is switched on.</p></li>
+        <li><h3>Pre-treat</h3><p>Traffic lanes and spots are sprayed with a treatment matched to the soil, then worked into the pile.</p></li>
+        <li><h3>Extract</h3><p>Heated water rinses the fibre and powerful vacuum pulls the water, treatment and dirt back out together.</p></li>
+        <li><h3>Groom and dry</h3><p>We rake the pile so it dries evenly and looks uniform. Most carpet is ready to walk on within 4 to 8 hours.</p></li>
+      </ol>
+    </div>
+    <aside class="spread-side">
+      <h2>Our guarantee</h2>
+      <p><%= s.guarantee %></p>
+      <a class="btn btn-light" href="/book">Book a clean</a>
+    </aside>
+  </div>
+</section>
+
+<% if (work.length) { %>
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Before and after</h2>
+      <p>Slide across each job to compare. <a href="/our-work">See all our work</a></p>
+    </div>
+    <div class="ba-grid"><% work.forEach(function (p) { %><%- include('partials/ba', { p: p }) %><% }) %></div>
+  </div>
+</section>
+<% } %>
+
+<% if (reviews.length) { %>
+<section class="sec sec-tint">
+  <div class="wrap">
+    <div class="sec-head"><h2>What customers say</h2></div>
+    <div class="quotes"><% reviews.slice(0, 3).forEach(function (r) { %>
+      <blockquote><p><%= r.text %></p><footer><%= r.author %><% if (r.suburb) { %>, <%= r.suburb %><% } %><% if (r.source) { %> <span>via <%= r.source %></span><% } %></footer></blockquote>
+    <% }) %></div>
+  </div>
+</section>
+<% } %>
+
+<% if (clients.length) { %>
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head"><h2>Who we clean for</h2><p><a href="/clients">All clients</a></p></div>
+    <ul class="logos"><% clients.slice(0, 8).forEach(function (c) { %><li><% if (c.logo) { %><img src="<%= c.logo %>" alt="<%= c.name %>" loading="lazy" height="48"><% } else { %><%= c.name %><% } %></li><% }) %></ul>
+  </div>
+</section>
+<% } %>
+
+<section class="sec sec-tint">
+  <div class="wrap two">
+    <div>
+      <h2>Carpet cleaning across <%= s.suburb %></h2>
+      <p>We cover the metro area from the coast to the hills. Each suburb page explains what we see most often in homes there.</p>
+      <ul class="areas"><% areas.forEach(function (a) { %><li><a href="/carpet-cleaning-<%= a.slug %>"><%= a.name %></a></li><% }) %></ul>
+      <p><a href="/areas">All suburbs we cover</a></p>
+    </div>
+    <div>
+      <h2>Common questions</h2>
+      <div class="faq"><% faqs.forEach(function (f) { %>
+        <details><summary><%= f.question %></summary><p><%= f.answer %></p></details>
+      <% }) %></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="quote">
+  <div class="wrap two two-form">
+    <div>
+      <h2>Get a fixed quote</h2>
+      <p>Tell us how many rooms and where you are. We reply with a price, not a range, and the price does not change on the day unless the job does.</p>
+      <p class="big-call"><a href="<%= telHref(s.phone) %>"><%= s.phone %></a><span><%= s.hoursText %></span></p>
+    </div>
+    <%- include('partials/quote', { form: {}, errors: {} }) %>
+  </div>
+</section>
+<%- include('partials/foot') %>

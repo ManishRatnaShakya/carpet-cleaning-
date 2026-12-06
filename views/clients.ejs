@@ -1,0 +1,31 @@
+<%- include('partials/head') %>
+<section class="phead"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> Clients</nav>
+  <h1><span class="h1-light">Who we</span> <span class="h1-bold">clean for</span></h1>
+  <p class="lede">Homeowners and tenants make up most of our bookings. The rest is scheduled work for businesses that need carpet kept presentable all year.</p>
+</div></section>
+<section class="sec"><div class="wrap">
+  <ul class="svc">
+    <li><div><h2 class="h3">Homes</h2><p>Whole-house cleans, single rooms, and one-off stain call-outs.</p></div></li>
+    <li><div><h2 class="h3">Tenants and property managers</h2><p>Vacate cleans with dated receipts, and return visits if the agent flags the carpet.</p></div></li>
+    <li><div><h2 class="h3">Offices and retail</h2><p>After-hours cleaning on a schedule, with traffic lanes cleaned more often than the rest.</p></div></li>
+    <li><div><h2 class="h3">Strata and common areas</h2><p>Lobbies, corridors and lifts cleaned with notice to residents.</p></div></li>
+    <li><div><h2 class="h3">Childcare and schools</h2><p>Holiday-period deep cleans with the carpet rinsed and dry before children return.</p></div></li>
+    <li><div><h2 class="h3">Hospitality and accommodation</h2><p>Spill response and room turnarounds between guests.</p></div></li>
+  </ul>
+</div></section>
+<% if (clients.length) { %><section class="sec sec-tint"><div class="wrap">
+  <div class="sec-head"><h2>Some of our clients</h2></div>
+  <ul class="clients"><% clients.forEach(function (c) { %>
+    <li><% if (c.logo) { %><img src="<%= c.logo %>" alt="<%= c.name %> logo" loading="lazy" height="56"><% } %>
+      <h3><%= c.name %></h3><% if (c.sector) { %><span><%= c.sector %></span><% } %><% if (c.note) { %><p><%= c.note %></p><% } %></li>
+  <% }) %></ul>
+</div></section><% } %>
+<% if (reviews.length) { %><section class="sec"><div class="wrap">
+  <div class="sec-head"><h2>What customers say</h2></div>
+  <div class="quotes"><% reviews.forEach(function (r) { %>
+    <blockquote><p><%= r.text %></p><footer><%= r.author %><% if (r.suburb) { %>, <%= r.suburb %><% } %><% if (r.source) { %> <span>via <%= r.source %></span><% } %></footer></blockquote>
+  <% }) %></div>
+</div></section><% } %>
+<%- include('partials/cta', { ctaTitle: 'Need carpet cleaned on a schedule? Ask for a site visit.' }) %>
+<%- include('partials/foot') %>

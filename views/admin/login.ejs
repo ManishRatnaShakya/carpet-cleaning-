@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Sign in | <%= s.businessName %> admin</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css"></head>
+<body class="login">
+<div class="login-box">
+  <h1><%= s.businessName %></h1>
+  <p>Sign in to manage the website.</p>
+  <% if (error) { %><p class="flash flash-bad" role="alert"><%= error %></p><% } %>
+  <% if (googleOn) { %>
+  <a class="gbtn" href="/admin/auth/google">
+    <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.6 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.5-4.1 7-10.2 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.900-2.1 15.900-5.8l-7.6-5.900c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.600-4.2-13.500-9.900l-7.9 6.2C6.5 42.6 14.600 48 24 48z"/></svg>
+    Sign in with Google
+  </a>
+  <% } %>
+  <% if (pwOn) { %>
+  <% if (googleOn) { %><p class="or">or use your password</p><% } %>
+  <form method="post" action="/admin/login" class="login-form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required value="<%= email %>">
+    <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button class="btn">Sign in</button>
+  </form>
+  <% } %>
+</div>
+</body></html>

@@ -1,0 +1,14 @@
+<figure class="ba" data-ba style="--tone:<%= p.tone || '#d5d6bd' %>">
+  <div class="ba-frame">
+    <div class="ba-layer ba-after"><% if (p.afterImage) { %><img src="<%= p.afterImage %>" alt="After: <%= p.title %>, <%= p.suburb %>" loading="lazy" width="800" height="560"><% } %></div>
+    <div class="ba-layer ba-before<%= p.beforeImage ? '' : ' ba-soiled' %>"><% if (p.beforeImage) { %><img src="<%= p.beforeImage %>" alt="Before: <%= p.title %>, <%= p.suburb %>" loading="lazy" width="800" height="560"><% } %></div>
+    <span class="ba-tag ba-tag-b">Before</span><span class="ba-tag ba-tag-a">After</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Slide to compare before and after: <%= p.title %>">
+  </div>
+  <figcaption>
+    <strong><%= p.title %></strong>
+    <span><%= [p.service, p.suburb].filter(Boolean).join(', ') %></span>
+    <% if (p.summary) { %><p><%= p.summary %></p><% } %>
+    <% if (p.sample === 'yes') { %><em class="sample">Sample layout. Your job photos go here.</em><% } %>
+  </figcaption>
+</figure>

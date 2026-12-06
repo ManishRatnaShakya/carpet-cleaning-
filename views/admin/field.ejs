@@ -1,0 +1,14 @@
+<div class="f">
+<% if (f.type === 'checkbox') { %>
+  <label class="chk"><input type="checkbox" name="<%= f.name %>"<%= v === 'yes' ? ' checked' : '' %>> <%= f.label %></label>
+<% } else { %>
+  <label for="f-<%= f.name %>"><%= f.label %></label>
+  <% if (f.type === 'textarea') { %><textarea id="f-<%= f.name %>" name="<%= f.name %>" rows="<%= f.rows || 4 %>"<%- f.count ? ' data-count="' + f.count + '"' : '' %>><%= v %></textarea>
+  <% } else if (f.type === 'select') { %><select id="f-<%= f.name %>" name="<%= f.name %>"><option value="">Not set</option><% options[f.options].forEach(function (o) { %><option<%= v === o ? ' selected' : '' %>><%= o %></option><% }) %></select>
+  <% } else if (f.type === 'image') { %>
+    <% if (v) { %><img class="thumb" src="<%= v %>" alt="Current <%= f.label.toLowerCase() %>"><label class="chk"><input type="checkbox" name="<%= f.name %>_remove"> Remove this image</label><% } %>
+    <input id="f-<%= f.name %>" name="<%= f.name %>" type="file" accept="image/jpeg,image/png,image/webp,image/avif">
+  <% } else { %><input id="f-<%= f.name %>" name="<%= f.name %>" type="<%= f.type === 'number' ? 'number' : 'text' %>"<%- f.type === 'number' ? ' step="any" min="0"' : '' %> value="<%= v %>"<%- f.count ? ' data-count="' + f.count + '"' : '' %>><% } %>
+<% } %>
+<% if (f.help) { %><p class="help"><%= f.help %></p><% } %>
+</div>

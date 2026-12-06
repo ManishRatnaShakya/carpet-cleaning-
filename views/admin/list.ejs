@@ -1,0 +1,12 @@
+<%- include('top', { title: c.label }) %>
+<header class="phead"><h1><%= c.label %></h1><a class="btn" href="/admin/c/<%= col %>/new">Add <%= c.singular.toLowerCase() %></a></header>
+<% if (!items.length) { %><p class="empty panel">Nothing here yet. Add your first <%= c.singular.toLowerCase() %> and it appears on the website straight away.</p><% } else { %>
+<div class="panel pad0"><table><thead><tr><th>Order</th><th><%= c.singular %></th><th>On website</th><th></th></tr></thead><tbody>
+<% items.forEach(function (x) { %><tr>
+  <td class="num"><%= x.order %></td>
+  <td><a href="/admin/c/<%= col %>/<%= x.id %>"><%= x[c.titleField] %></a><small><%= c.sub(x) %><% if (x.sample === 'yes') { %> <span class="st st-quoted">sample</span><% } %></small></td>
+  <td><%= x.published === 'no' ? 'Hidden' : 'Showing' %></td>
+  <td class="right"><% if (c.view && x.published !== 'no') { %><a href="<%= c.view(x) %>" target="_blank" rel="noopener">View page</a><% } %></td>
+</tr><% }) %>
+</tbody></table></div><% } %>
+<%- include('bottom') %>

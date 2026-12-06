@@ -1,0 +1,11 @@
+node_modules
+data/*
+!data/.gitkeep
+public/uploads/*
+!public/uploads/.gitkeep
+.env
+
+# OS / editor junk
+.DS_Store
+*.log
+.claude/settings.local.json

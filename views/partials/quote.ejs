@@ -1,0 +1,38 @@
+<form class="quote" method="post" action="/contact" novalidate>
+  <input type="hidden" name="source" value="">
+  <p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
+  <div class="field<%= errors.name ? ' has-error' : '' %>">
+    <label for="q-name">Your name</label>
+    <input id="q-name" name="name" autocomplete="name" required value="<%= form.name || '' %>"<%- errors.name ? ' aria-describedby="e-name" aria-invalid="true"' : '' %>>
+    <% if (errors.name) { %><p class="err" id="e-name"><%= errors.name %></p><% } %>
+  </div>
+  <div class="field<%= errors.phone ? ' has-error' : '' %>">
+    <label for="q-phone">Phone</label>
+    <input id="q-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required value="<%= form.phone || '' %>"<%- errors.phone ? ' aria-describedby="e-phone" aria-invalid="true"' : '' %>>
+    <% if (errors.phone) { %><p class="err" id="e-phone"><%= errors.phone %></p><% } %>
+  </div>
+  <div class="field<%= errors.email ? ' has-error' : '' %>">
+    <label for="q-email">Email <span class="opt">optional</span></label>
+    <input id="q-email" name="email" type="email" autocomplete="email" value="<%= form.email || '' %>"<%- errors.email ? ' aria-describedby="e-email" aria-invalid="true"' : '' %>>
+    <% if (errors.email) { %><p class="err" id="e-email"><%= errors.email %></p><% } %>
+  </div>
+  <div class="field">
+    <label for="q-suburb">Suburb</label>
+    <input id="q-suburb" name="suburb" autocomplete="address-level2" value="<%= form.suburb || '' %>">
+  </div>
+  <div class="field field-wide">
+    <label for="q-service">What needs cleaning?</label>
+    <select id="q-service" name="service">
+      <option value="">Choose a service</option>
+      <% navServices.forEach(function (x) { %><option<%= form.service === x.name ? ' selected' : '' %>><%= x.name %></option><% }) %>
+    </select>
+  </div>
+  <div class="field field-wide">
+    <label for="q-msg">Rooms, stains, anything we should know <span class="opt">optional</span></label>
+    <textarea id="q-msg" name="message" rows="4"><%= form.message || '' %></textarea>
+  </div>
+  <div class="field field-wide quote-send">
+    <button class="btn" type="submit">Request my quote</button>
+    <p>We reply the same business day. Or call <a href="<%= telHref(s.phone) %>"><%= s.phone %></a>.</p>
+  </div>
+</form>

@@ -1,0 +1,22 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "start"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "calendar-preview",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "PORT=3111 DATA_DIR=/private/tmp/claude-501/-Users-manishshakya--claude-spares-spare-W5E6eB/493fc0f6-8847-4707-bd22-763b8f7f8c5e/scratchpad/data ADMIN_EMAIL=preview@example.test ADMIN_PASSWORD=preview-calendar-check-1 node server.js"
+      ],
+      "port": 3111
+    }
+  ]
+}

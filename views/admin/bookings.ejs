@@ -1,0 +1,39 @@
+<%- include('top', { title: 'Bookings' }) %>
+<header class="phead"><h1>Bookings</h1><a href="/book" target="_blank" rel="noopener">Open the booking form</a></header>
+<% var q = filter ? '&status=' + filter : ''; %>
+<section class="panel cal-panel" id="calendar" aria-labelledby="cal-title">
+  <header class="cal-head">
+    <div>
+      <h2 id="cal-title"><%= cal.title %></h2>
+      <p class="muted"><%= cal.jobs ? cal.jobs + (cal.jobs === 1 ? ' job' : ' jobs') + ' booked, ' + money(cal.value) : 'No jobs booked this month' %></p>
+    </div>
+    <nav class="cal-nav" aria-label="Change month">
+      <a href="/admin/bookings?month=<%= cal.prev %><%= q %>#calendar" aria-label="Previous month">&lsaquo;</a>
+      <% if (!cal.isThisMonth) { %><a class="cal-today" href="/admin/bookings<%= filter ? '?status=' + filter : '' %>#calendar">Today</a><% } %>
+      <a href="/admin/bookings?month=<%= cal.next %><%= q %>#calendar" aria-label="Next month">&rsaquo;</a>
+    </nav>
+  </header>
+  <div class="cal-dow" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+  <ol class="cal">
+  <% cal.days.forEach(function (d) { %><li class="<%= [d.inMonth ? '' : 'out', d.today ? 'today' : '', d.past ? 'past' : '', d.events.length ? 'has' : ''].filter(Boolean).join(' ') %>">
+    <time datetime="<%= d.date %>" aria-label="<%= d.label %>"><b><%= d.n %></b><span><%= d.label %></span></time>
+    <% d.events.forEach(function (e) { %><a class="ev ev-<%= e.kind %>" href="/admin/bookings/<%= e.id %>" title="<%= (e.kind === 'offered' ? 'Offered in a quote, not yet accepted. ' : e.kind === 'completed' ? 'Completed. ' : '') + e.service + ', ' + e.suburb %>"><b><%= e.time %></b> <%= e.name %><small><%= e.kind === 'offered' ? 'Offered' : e.suburb %></small></a><% }) %>
+  </li><% }) %>
+  </ol>
+  <p class="legend cal-legend"><span><i class="k ev-k ev-confirmed"></i>Confirmed</span><span><i class="k ev-k ev-offered"></i>Offered in a quote</span><span><i class="k ev-k ev-completed"></i>Completed</span></p>
+</section>
+<nav class="tabs" aria-label="Filter by status">
+  <a href="/admin/bookings"<%- !filter ? ' aria-current="page"' : '' %>>All (<%= total %>)</a>
+  <% Object.keys(LABEL).forEach(function (st) { %><a href="/admin/bookings?status=<%= st %>"<%- filter === st ? ' aria-current="page"' : '' %>><%= LABEL[st] %></a><% }) %>
+</nav>
+<% if (!bookings.length) { %><p class="empty panel"><%= filter ? 'No bookings with this status.' : 'No booking requests yet. They appear here when a customer sends the booking form.' %></p><% } else { %>
+<div class="panel pad0"><table><thead><tr><th>Customer</th><th>Job</th><th>Photos</th><th>Status</th><th>Received</th></tr></thead><tbody>
+<% bookings.forEach(function (b) { %><tr>
+  <td><a href="/admin/bookings/<%= b.id %>"><%= b.name %></a><small><%= b.phone %></small></td>
+  <td><%= b.service %><small><%= b.suburb %></small></td>
+  <td class="num"><%= b.photos.length %></td>
+  <td><span class="st st-b-<%= b.status %>"><%= OPEN.indexOf(b.status) > -1 ? 'Needs your reply' : LABEL[b.status] %></span><% if (b.status === 'confirmed') { %><small><%= fmtSlot(b.slot) %></small><% } %></td>
+  <td><%= new Date(b.createdAt).toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Perth' }) %></td>
+</tr><% }) %>
+</tbody></table></div><% } %>
+<%- include('bottom') %>

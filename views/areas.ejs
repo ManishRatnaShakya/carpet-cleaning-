@@ -1,0 +1,13 @@
+<%- include('partials/head') %>
+<section class="phead"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> Suburbs</nav>
+  <h1><span class="h1-light">Suburbs</span> <span class="h1-bold">we clean</span></h1>
+  <p class="lede">We work across the <%= s.suburb %> metro area. If your suburb is not listed, call us. We probably still come to you.</p>
+</div></section>
+<section class="sec"><div class="wrap">
+  <ul class="svc"><% areas.forEach(function (a) { %>
+    <li><a href="/carpet-cleaning-<%= a.slug %>"><h2 class="h3">Carpet cleaning <%= a.name %></h2><p><%= a.localNotes %></p><% if (a.postcode) { %><span class="svc-price"><%= a.postcode %></span><% } %></a></li>
+  <% }) %></ul>
+</div></section>
+<%- include('partials/cta') %>
+<%- include('partials/foot') %>

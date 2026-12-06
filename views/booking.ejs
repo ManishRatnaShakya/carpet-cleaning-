@@ -1,0 +1,76 @@
+<%- include('partials/head') %>
+<section class="phead"><div class="wrap">
+  <p class="crumbs">Your booking with <%= s.businessName %></p>
+  <h1 class="h1-page"><%= { requested: 'Request received', quoted: 'Your quote is ready', countered: 'We are reviewing your change', confirmed: 'Booking confirmed', completed: 'Job completed', declined: 'We could not take this job', cancelled: 'Booking cancelled' }[b.status] %></h1>
+  <p class="lede"><%= {
+    requested: 'We are looking at your details and will email a fixed quote with available times, usually the same business day.',
+    quoted: 'Accept and choose a time to confirm, or ask us for a change.',
+    countered: 'We have your request and will email an updated quote shortly.',
+    confirmed: 'We will see you on ' + fmtSlot(b.slot) + '.',
+    completed: 'Thanks for booking with us.',
+    declined: 'Sorry we could not help this time. Call us if you would like to talk it through.',
+    cancelled: 'This booking is cancelled. You can book again any time.' }[b.status] %></p>
+  <p class="note">Keep this page's link private. Anyone with it can see and change this booking.</p>
+</div></section>
+<section class="sec sec-top0"><div class="wrap two">
+  <div>
+    <% if (error) { %><p class="alert" role="alert"><%= error %></p><% } %>
+
+    <% if (b.status === 'confirmed') { %>
+    <div class="bk-card bk-strong">
+      <p class="bk-when"><%= fmtSlot(b.slot) %></p>
+      <p class="bk-price"><%= money(b.price) %> <span>fixed price, including GST</span></p>
+      <div class="hero-act"><a class="btn btn-light" href="/booking/<%= b.token %>/calendar.ics">Add to calendar</a><a class="btn btn-ghost" href="<%= gcal %>" rel="noopener">Add to Google Calendar</a></div>
+    </div>
+    <% } %>
+
+    <% if (b.status === 'quoted') { %>
+    <div class="bk-card">
+      <p class="bk-price"><%= money(b.quote.price) %> <span>fixed price, including GST</span></p>
+      <% if (b.quote.note) { %><p><%= b.quote.note %></p><% } %>
+      <% if (slots.length) { %>
+      <form method="post" action="/booking/<%= b.token %>/accept">
+        <fieldset class="slots"><legend>Choose a day and time</legend>
+          <% slots.forEach(function (v, i) { %><label><input type="radio" name="slot" value="<%= v %>" required<%= i === 0 ? ' checked' : '' %>> <%= fmtSlot(v) %></label><% }) %>
+        </fieldset>
+        <button class="btn">Accept quote and book this time</button>
+      </form>
+      <% } else { %><p class="alert">The times we offered are no longer available. Ask for a change below and tell us when suits you.</p><% } %>
+    </div>
+    <details class="bk-change"<%= error && slots.length ? '' : (slots.length ? '' : ' open') %>>
+      <summary>Ask for a different price or time</summary>
+      <form method="post" action="/booking/<%= b.token %>/counter" class="quote quote-flat">
+        <div class="field"><label for="c-price">Price you would like ($) <span class="opt">optional</span></label><input id="c-price" name="price" type="number" min="1" step="1" inputmode="decimal"></div>
+        <div class="field field-wide"><label for="c-msg">What would you like changed?</label><textarea id="c-msg" name="message" rows="3" placeholder="For example: could you do Saturday morning instead?"></textarea></div>
+        <div class="field field-wide"><button class="btn btn-line">Send change request</button></div>
+      </form>
+    </details>
+    <% } %>
+
+    <h2 class="h3 bk-h">Updates</h2>
+    <ol class="thread"><% b.thread.forEach(function (m) { %>
+      <li class="<%= m.from === 'business' ? 'from-us' : 'from-you' %>"><span><%= m.from === 'business' ? s.businessName : 'You' %>, <%= new Date(m.at).toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Perth' }) %></span>
+      <p><% if (m.price) { %><b><%= money(m.price) %></b> <% } %><%= m.text %></p></li>
+    <% }) %></ol>
+
+    <% if (['requested', 'quoted', 'countered', 'confirmed'].indexOf(b.status) > -1) { %>
+    <details class="bk-change"><summary>Cancel this booking</summary>
+      <form method="post" action="/booking/<%= b.token %>/cancel"><p>This cannot be undone. You would need to send a new request to book again.</p><button class="btn btn-line">Cancel my booking</button></form>
+    </details><% } %>
+  </div>
+  <aside class="card-side">
+    <h2 class="h3">Your request</h2>
+    <dl class="facts">
+      <dt>Status</dt><dd><%= LABEL[b.status] %></dd>
+      <dt>Service</dt><dd><%= b.service %></dd>
+      <dt>Where</dt><dd><%= [b.address, b.suburb].filter(Boolean).join(', ') %></dd>
+      <% if (b.preferred) { %><dt>You prefer</dt><dd><%= b.preferred %></dd><% } %>
+      <dt>Contact</dt><dd><%= b.phone %><br><%= b.email %></dd>
+    </dl>
+    <% if (b.photos.length) { %><h2 class="h3">Your photos</h2>
+    <div class="thumbs"><% b.photos.forEach(function (p, i) { %><a href="/booking/<%= b.token %>/photo/<%= i %>"><img src="/booking/<%= b.token %>/photo/<%= i %>" alt="Your photo <%= i + 1 %>" loading="lazy"></a><% }) %></div><% } %>
+    <h2 class="h3">Need to talk?</h2>
+    <p>Call <a href="<%= telHref(s.phone) %>"><%= s.phone %></a><br><%= s.hoursText %></p>
+  </aside>
+</div></section>
+<%- include('partials/foot') %>

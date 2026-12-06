@@ -1,0 +1,37 @@
+</main>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <p class="foot-name"><%= s.businessName %></p>
+      <p><%= s.tagline %></p>
+      <address>
+        <% if (s.street) { %><%= s.street %><br><% } %><%= s.suburb %> <%= s.region %> <%= s.postcode %><br>
+        <a href="<%= telHref(s.phone) %>"><%= s.phone %></a><br>
+        <a href="mailto:<%= s.email %>"><%= s.email %></a><br>
+        <%= s.hoursText %>
+      </address>
+      <% if (s.abn) { %><p>ABN <%= s.abn %></p><% } %>
+    </div>
+    <nav aria-label="Services">
+      <p class="foot-h">Services</p>
+      <ul><% navServices.forEach(function (x) { %><li><a href="/services/<%= x.slug %>"><%= x.name %></a></li><% }) %></ul>
+    </nav>
+    <nav aria-label="Suburbs">
+      <p class="foot-h">Suburbs</p>
+      <ul><% navAreas.forEach(function (a) { %><li><a href="/carpet-cleaning-<%= a.slug %>">Carpet cleaning <%= a.name %></a></li><% }) %></ul>
+    </nav>
+    <nav aria-label="Company">
+      <p class="foot-h">Company</p>
+      <ul>
+        <li><a href="/about">About</a></li><li><a href="/our-work">Our work</a></li><li><a href="/clients">Clients</a></li><li><a href="/book">Book online</a></li><li><a href="/contact">Contact</a></li>
+        <% if (s.googleProfileUrl) { %><li><a href="<%= s.googleProfileUrl %>" rel="noopener">Google reviews</a></li><% } %>
+        <% if (s.facebookUrl) { %><li><a href="<%= s.facebookUrl %>" rel="noopener">Facebook</a></li><% } %>
+        <% if (s.instagramUrl) { %><li><a href="<%= s.instagramUrl %>" rel="noopener">Instagram</a></li><% } %>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap foot-base">&copy; <%= year %> <%= s.businessName %></div>
+</footer>
+<a class="callbar" href="<%= telHref(s.phone) %>">Call <%= s.phone %></a>
+</body>
+</html>

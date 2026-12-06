@@ -1,0 +1,12 @@
+<%- include('partials/head') %>
+<section class="phead"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> Our work</nav>
+  <h1><span class="h1-light">Before</span> <span class="h1-bold">and after</span></h1>
+  <p class="lede">Slide across each job to compare the carpet before we started with how we left it.</p>
+</div></section>
+<section class="sec"><div class="wrap">
+  <% if (work.length) { %><div class="ba-grid"><% work.forEach(function (p) { %><%- include('partials/ba', { p: p }) %><% }) %></div>
+  <% } else { %><p class="lede">Job photos are on their way. Call us and we can text you examples of similar work.</p><% } %>
+</div></section>
+<%- include('partials/cta') %>
+<%- include('partials/foot') %>

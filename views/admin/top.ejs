@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title><%= title %> | <%= s.businessName %> admin</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/admin.css">
+<script src="/js/admin.js" defer></script>
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+  <a class="side-brand" href="/admin"><%= s.businessName %></a>
+  <nav aria-label="Admin">
+    <a href="/admin"<%- path === '/admin' || path === '/admin/' ? ' aria-current="page"' : '' %>>Dashboard</a>
+    <a href="/admin/bookings"<%- path.indexOf('/admin/bookings') === 0 ? ' aria-current="page"' : '' %>>Bookings<% if (openBookings) { %> <b class="pill"><%= openBookings %></b><% } %></a>
+    <a href="/admin/leads"<%- path.indexOf('/admin/leads') === 0 ? ' aria-current="page"' : '' %>>Leads<% if (newLeads) { %> <b class="pill"><%= newLeads %></b><% } %></a>
+    <p>Website content</p>
+    <% Object.keys(collections).filter(function (k) { return k[0] !== '_'; }).forEach(function (k) { %>
+    <a href="/admin/c/<%= k %>"<%- path.indexOf('/admin/c/' + k) === 0 ? ' aria-current="page"' : '' %>><%= collections[k].label %></a>
+    <% }) %>
+    <p>Setup</p>
+    <a href="/admin/notifications"<%- path === '/admin/notifications' ? ' aria-current="page"' : '' %>>Notifications</a>
+    <a href="/admin/settings"<%- path === '/admin/settings' ? ' aria-current="page"' : '' %>>Settings</a>
+    <a href="/admin/account"<%- path === '/admin/account' ? ' aria-current="page"' : '' %>>Account</a>
+  </nav>
+  <div class="side-foot">
+    <a href="/" target="_blank" rel="noopener">View website</a>
+    <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linkbtn">Sign out</button></form>
+  </div>
+</aside>
+<main class="main">
+<% if (flash) { %><p class="flash<%= flash.bad ? ' flash-bad' : '' %>" role="status"><%= flash.text %></p><% } %>

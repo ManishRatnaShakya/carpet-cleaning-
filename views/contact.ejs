@@ -1,0 +1,20 @@
+<%- include('partials/head') %>
+<section class="phead"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> Contact</nav>
+  <h1><span class="h1-light">Get a</span> <span class="h1-bold">free quote</span></h1>
+</div></section>
+<section class="sec sec-top0"><div class="wrap two two-form">
+  <div>
+    <p class="lede">Send the number of rooms and your suburb. We reply the same business day with a fixed price.</p>
+    <p class="big-call"><a href="<%= telHref(s.phone) %>"><%= s.phone %></a><span><%= s.hoursText %></span></p>
+    <address class="addr">
+      <a href="mailto:<%= s.email %>"><%= s.email %></a><br>
+      <% if (s.street) { %><%= s.street %>, <% } %><%= s.suburb %> <%= s.region %> <%= s.postcode %>
+    </address>
+  </div>
+  <div>
+    <% if (Object.keys(errors).length) { %><p class="alert" role="alert">Your request was not sent. Fix the fields marked below and send it again.</p><% } %>
+    <%- include('partials/quote') %>
+  </div>
+</div></section>
+<%- include('partials/foot') %>

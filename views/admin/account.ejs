@@ -1,0 +1,29 @@
+<%- include('top', { title: 'Account' }) %>
+<header class="phead"><h1>Account</h1><p class="muted">Signed in as <%= me.who %> with <%= me.how === 'google' ? 'Google' : 'a password' %></p></header>
+<form method="post" action="/admin/account" class="form">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <fieldset class="panel"><legend>Google sign-in</legend>
+    <% if (!googleOn) { %><p class="flash flash-bad">Google sign-in is not switched on yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET on the server and restart. The README has the steps. Redirect address to give Google: <b><%= callback %></b></p><% } %>
+    <div class="f"><label for="googleEmails">Google accounts allowed to sign in</label><textarea id="googleEmails" name="googleEmails" rows="3"><%= googleEmails %></textarea><p class="help">One email per line. Only these Google accounts can open the admin panel. Up to 10.</p></div>
+  </fieldset>
+  <fieldset class="panel"><legend>Password sign-in</legend>
+    <% if (!pwOn) { %><p class="help">Password sign-in is switched off on this server. Only Google sign-in works.</p><% } %>
+    <div class="f"><label for="email">Sign-in email</label><input id="email" name="email" type="email" value="<%= email %>" autocomplete="username" required></div>
+    <% if (pwOn) { %>
+    <div class="f"><label for="password">New password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="12"><p class="help">At least 12 characters. Leave empty to keep your current password. Changing it signs out every other device.</p></div>
+    <% } %>
+  </fieldset>
+  <% if (pwOn) { %><fieldset class="panel"><legend>Confirm it is you</legend>
+    <div class="f"><label for="current">Current password</label><input id="current" name="current" type="password" autocomplete="current-password" required><p class="help">Needed to save any change on this page.</p></div>
+  </fieldset><% } %>
+  <div class="row"><button class="btn">Save account</button></div>
+</form>
+<section class="panel" style="max-width:760px;margin-top:18px">
+  <h2>Recent sign-in attempts</h2>
+  <% if (!log.length) { %><p class="empty">None recorded yet.</p><% } else { %>
+  <table><thead><tr><th>When</th><th>Method</th><th>Account</th><th>Result</th></tr></thead><tbody>
+  <% log.forEach(function (l) { %><tr><td><%= new Date(l.at).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Australia/Perth' }) %><small><%= l.ip %></small></td><td><%= l.how === 'google' ? 'Google' : 'Password' %></td><td><%= l.who || 'Unknown' %></td><td><span class="st <%= l.ok ? 'st-won' : 'st-lost' %>"><%= l.ok ? 'signed in' : 'refused' %></span></td></tr><% }) %>
+  </tbody></table><% } %>
+  <form method="post" action="/admin/logout-everywhere" style="margin-top:16px"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-line">Sign out of every device</button></form>
+</section>
+<%- include('bottom') %>

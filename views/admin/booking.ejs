@@ -1,0 +1,70 @@
+<%- include('top', { title: 'Booking: ' + b.name }) %>
+<header class="phead"><h1><%= b.name %> <span class="st st-b-<%= b.status %>"><%= LABEL[b.status] %></span></h1><a href="/admin/bookings">Back to bookings</a></header>
+<div class="cols cols-wide">
+<div>
+  <section class="panel">
+    <h2>Request</h2>
+    <dl class="kv">
+      <dt>Service</dt><dd><%= b.service %></dd>
+      <dt>Where</dt><dd><%= [b.address, b.suburb].filter(Boolean).join(', ') %></dd>
+      <dt>Phone</dt><dd><a href="tel:<%= b.phone.replace(/[^0-9+]/g, '') %>"><%= b.phone %></a></dd>
+      <dt>Email</dt><dd><a href="mailto:<%= b.email %>"><%= b.email %></a></dd>
+      <% if (b.preferred) { %><dt>Prefers</dt><dd><%= b.preferred %></dd><% } %>
+      <% if (b.status === 'confirmed' || b.status === 'completed') { %><dt>Agreed</dt><dd><b><%= money(b.price) %></b><% if (b.slot) { %>, <%= fmtSlot(b.slot) %><% } %></dd><% } %>
+      <dt>Customer's page</dt><dd><input type="text" readonly value="<%= link %>" aria-label="Customer booking link"></dd>
+    </dl>
+    <% if (b.photos.length) { %><div class="photos"><% b.photos.forEach(function (p, i) { %><a href="/admin/bookings/<%= b.id %>/photo/<%= i %>" target="_blank" rel="noopener"><img src="/admin/bookings/<%= b.id %>/photo/<%= i %>" alt="Customer photo <%= i + 1 %>" loading="lazy"></a><% }) %></div>
+    <% } else { %><p class="empty">The customer did not add photos.</p><% } %>
+  </section>
+  <section class="panel">
+    <h2>Conversation</h2>
+    <ol class="thread"><% b.thread.forEach(function (m) { %>
+      <li class="<%= m.from === 'business' ? 'from-us' : 'from-them' %>"><span><%= m.from === 'business' ? 'You' : b.name %>, <%= new Date(m.at).toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Perth' }) %></span>
+      <p><% if (m.price) { %><b><%= money(m.price) %></b> <% } %><%= m.text %></p></li>
+    <% }) %></ol>
+  </section>
+  <section class="panel">
+    <h2>Notifications sent to this customer</h2>
+    <% if (!notes.length) { %><p class="empty">None yet.</p><% } else { %><ul class="notes"><% notes.forEach(function (n) { %><li><span class="st <%= n.sent ? 'st-won' : n.pending ? 'st-quoted' : 'st-lost' %>"><%= n.sent ? 'sent' : n.pending ? 'sending' : 'not sent' %></span> <%= n.subject %> <small>to <%= n.to %></small></li><% }) %></ul><% } %>
+  </section>
+</div>
+<div>
+  <% if (['requested', 'quoted', 'countered'].indexOf(b.status) > -1) { %>
+  <form method="post" action="/admin/bookings/<%= b.id %>/quote" class="panel form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2><%= b.status === 'requested' ? 'Send a quote' : 'Send an updated quote' %></h2>
+    <% if (b.counter) { %><p class="flash">The customer asked for a change<%= b.counter.price ? ': ' + money(b.counter.price) : '' %>. <%= b.counter.message %></p><% } %>
+    <div class="f"><label for="price">Fixed price ($, including GST)</label><input id="price" name="price" type="number" min="1" step="0.01" required value="<%= b.counter && b.counter.price ? b.counter.price : (b.quote ? b.quote.price : '') %>"></div>
+    <div class="f"><label for="note">Message to the customer</label><textarea id="note" name="note" rows="3"><%= b.quote ? b.quote.note : '' %></textarea><p class="help">What the price covers, anything that will not come out, access notes.</p></div>
+    <fieldset class="f slotset"><legend>Days and times you can do</legend>
+      <% for (var i = 0; i < 4; i++) { %><input type="datetime-local" name="slot" min="<%= nowLocal %>" step="900" value="<%= b.quote && b.quote.slots[i] ? b.quote.slots[i] : '' %>" aria-label="Option <%= i + 1 %>"<%= i === 0 ? ' required' : '' %>><% } %>
+      <p class="help">Offer up to four, in Perth time. The customer picks one. Times already booked by someone else are refused.</p>
+    </fieldset>
+    <div class="row"><button class="btn">Send quote to customer</button></div>
+  </form>
+  <% } %>
+  <% if (['requested', 'quoted', 'countered', 'confirmed'].indexOf(b.status) > -1) { %>
+  <form method="post" action="/admin/bookings/<%= b.id %>/schedule" class="panel form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2><%= b.status === 'confirmed' ? 'Change the fixed date' : 'Fix the date yourself' %></h2>
+    <p class="help">Use this when you agreed the job by phone. It confirms the booking and notifies the customer.</p>
+    <div class="f"><label for="fx-slot">Day and time</label><input id="fx-slot" type="datetime-local" name="slot" min="<%= nowLocal %>" step="900" required value="<%= b.slot %>"></div>
+    <div class="f"><label for="fx-price">Agreed price ($)</label><input id="fx-price" name="price" type="number" min="1" step="0.01" value="<%= b.price || (b.quote ? b.quote.price : '') %>" required></div>
+    <div class="row"><button class="btn btn-line"><%= b.status === 'confirmed' ? 'Save new date' : 'Confirm booking' %></button></div>
+  </form>
+  <% } %>
+  <section class="panel form">
+    <h2>Close this booking</h2>
+    <% if (b.status === 'confirmed') { %>
+    <form method="post" action="/admin/bookings/<%= b.id %>/status"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="to" value="completed"><button class="btn">Mark job completed</button></form>
+    <form method="post" action="/admin/bookings/<%= b.id %>/status" class="form"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="to" value="cancelled">
+      <div class="f"><label for="why-c">Reason for cancelling (sent to the customer)</label><input id="why-c" name="reason" type="text"></div><div class="row"><button class="btn btn-line" data-confirm="Cancel this confirmed booking and notify the customer?">Cancel booking</button></div></form>
+    <% } else if (['requested', 'quoted', 'countered'].indexOf(b.status) > -1) { %>
+    <form method="post" action="/admin/bookings/<%= b.id %>/status" class="form"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="to" value="declined">
+      <div class="f"><label for="why-d">Reason for declining (sent to the customer)</label><input id="why-d" name="reason" type="text"></div><div class="row"><button class="btn btn-line" data-confirm="Decline this request and notify the customer?">Decline request</button></div></form>
+    <% } else { %><p class="empty">This booking is closed.</p><% } %>
+    <form method="post" action="/admin/bookings/<%= b.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linkbtn danger" data-confirm="Delete this booking and the customer's photos? This cannot be undone.">Delete booking and photos</button></form>
+  </section>
+</div>
+</div>
+<%- include('bottom') %>

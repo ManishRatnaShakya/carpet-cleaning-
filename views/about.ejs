@@ -1,0 +1,28 @@
+<%- include('partials/head') %>
+<section class="phead phead-rings"><div class="wrap">
+  <div class="rings rings-page" aria-hidden="true"><i></i><i></i><i></i></div>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> About</nav>
+  <h1><span class="h1-light">Company</span> <span class="h1-bold">profile</span></h1>
+  <p class="lede"><%= s.aboutIntro %></p>
+</div></section>
+<section class="sec"><div class="wrap two">
+  <div class="prose"><h2>How we work</h2><% lines(s.aboutBody).forEach(function (p) { %><p><%= p %></p><% }) %></div>
+  <aside class="card-side">
+    <h2 class="h3">At a glance</h2>
+    <dl class="facts">
+      <dt>Based in</dt><dd><%= s.suburb %>, <%= s.region %></dd>
+      <dt>Hours</dt><dd><%= s.hoursText %></dd>
+      <dt>Services</dt><dd><%= services.length %></dd>
+      <dt>Suburbs with a dedicated page</dt><dd><%= areas.length %></dd>
+      <% if (s.abn) { %><dt>ABN</dt><dd><%= s.abn %></dd><% } %>
+    </dl>
+    <ul class="ticks ticks-col"><% lines(s.trustPoints).forEach(function (t) { %><li><%= t %></li><% }) %></ul>
+  </aside>
+</div></section>
+<section class="spread"><div class="wrap spread-grid">
+  <div class="spread-main"><h2>What we do</h2>
+    <ul class="links links-2"><% services.forEach(function (x) { %><li><a href="/services/<%= x.slug %>"><%= x.name %></a></li><% }) %></ul></div>
+  <aside class="spread-side"><h2>Our guarantee</h2><p><%= s.guarantee %></p><a class="btn btn-light" href="/our-work">See our work</a></aside>
+</div></section>
+<%- include('partials/cta') %>
+<%- include('partials/foot') %>

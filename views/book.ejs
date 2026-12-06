@@ -1,0 +1,63 @@
+<%- include('partials/head') %>
+<section class="phead"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> Book online</nav>
+  <h1><span class="h1-light">Book</span> <span class="h1-bold">online</span></h1>
+  <p class="lede">Send your details and a few photos. We reply with a fixed quote and available times, and you choose the one that suits.</p>
+</div></section>
+<section class="sec sec-top0"><div class="wrap two two-form">
+  <div>
+    <h2 class="h3">How booking works</h2>
+    <ol class="steps steps-col">
+      <li><h3>Send your request</h3><p>Tell us what needs cleaning and add photos of the rooms or stains.</p></li>
+      <li><h3>Get a fixed quote</h3><p>We email a price and the days and times we can come.</p></li>
+      <li><h3>Accept, or ask for a change</h3><p>Pick a time to confirm, or tell us what you would like changed.</p></li>
+      <li><h3>We turn up</h3><p>You get a confirmation, a calendar entry and a reminder the day before.</p></li>
+    </ol>
+    <p class="note">Prefer to talk? Call <a href="<%= telHref(s.phone) %>"><%= s.phone %></a>.</p>
+  </div>
+  <div>
+    <% if (Object.keys(errors).length) { %><p class="alert" role="alert">Your request was not sent. Fix the fields marked below and send it again<%= errors.photos ? '. You will need to choose your photos again' : '' %>.</p><% } %>
+    <form class="quote" method="post" action="/book" enctype="multipart/form-data" novalidate>
+      <p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
+      <% [['name','Your name','text','name'],['phone','Phone','tel','tel'],['email','Email','email','email'],['suburb','Suburb','text','address-level2']].forEach(function (f) { %>
+      <div class="field<%= errors[f[0]] ? ' has-error' : '' %>">
+        <label for="b-<%= f[0] %>"><%= f[1] %></label>
+        <input id="b-<%= f[0] %>" name="<%= f[0] %>" type="<%= f[2] %>" autocomplete="<%= f[3] %>" required value="<%= form[f[0]] || '' %>"<%- errors[f[0]] ? ' aria-invalid="true" aria-describedby="be-' + f[0] + '"' : '' %>>
+        <% if (errors[f[0]]) { %><p class="err" id="be-<%= f[0] %>"><%= errors[f[0]] %></p><% } %>
+      </div>
+      <% }) %>
+      <div class="field field-wide">
+        <label for="b-address">Street address <span class="opt">optional until you confirm</span></label>
+        <input id="b-address" name="address" autocomplete="street-address" value="<%= form.address || '' %>">
+      </div>
+      <div class="field field-wide<%= errors.service ? ' has-error' : '' %>">
+        <label for="b-service">What needs cleaning?</label>
+        <select id="b-service" name="service" required<%- errors.service ? ' aria-invalid="true" aria-describedby="be-service"' : '' %>>
+          <option value="">Choose a service</option>
+          <% navServices.forEach(function (x) { %><option<%= form.service === x.name ? ' selected' : '' %>><%= x.name %></option><% }) %>
+        </select>
+        <% if (errors.service) { %><p class="err" id="be-service"><%= errors.service %></p><% } %>
+      </div>
+      <div class="field field-wide">
+        <label for="b-details">Rooms, sizes, stains, access <span class="opt">optional</span></label>
+        <textarea id="b-details" name="details" rows="4"><%= form.details || '' %></textarea>
+      </div>
+      <div class="field field-wide">
+        <label for="b-preferred">Days or times that suit you <span class="opt">optional</span></label>
+        <input id="b-preferred" name="preferred" value="<%= form.preferred || '' %>" placeholder="For example: weekday mornings next week">
+      </div>
+      <div class="field field-wide<%= errors.photos ? ' has-error' : '' %>">
+        <label for="b-photos">Photos of the area <span class="opt">optional, up to 6</span></label>
+        <input id="b-photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple data-photos<%- errors.photos ? ' aria-invalid="true" aria-describedby="be-photos"' : '' %>>
+        <p class="note">JPEG, PNG or WebP, under 8 MB each. Only we can see them.</p>
+        <% if (errors.photos) { %><p class="err" id="be-photos"><%= errors.photos %></p><% } %>
+        <div class="thumbs" data-thumbs></div>
+      </div>
+      <div class="field field-wide quote-send">
+        <button class="btn" type="submit">Send booking request</button>
+        <p>No payment now. You only confirm after you see the quote.</p>
+      </div>
+    </form>
+  </div>
+</div></section>
+<%- include('partials/foot') %>

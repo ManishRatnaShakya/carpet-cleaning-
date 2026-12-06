@@ -1,0 +1,50 @@
+<%- include('top', { title: 'Dashboard' }) %>
+<header class="phead"><h1>Dashboard</h1><p class="muted">Last 30 days</p></header>
+<div class="tiles">
+  <a class="tile" href="/admin/leads?status=new"><span>New leads to call</span><b><%= byStatus.new || 0 %></b></a>
+  <a class="tile tile-link" href="/admin/bookings"><span>Bookings waiting on you</span><b><%= openBookings %></b></a>
+  <div class="tile"><span>Page views</span><b><%= views30 %></b></div>
+  <div class="tile"><span>Visits that became a request</span><b class="<%= /^No/.test(rate) ? 'small' : '' %>"><%= rate %></b></div>
+  <div class="tile"><span>Quotes won</span><b class="<%= /^No/.test(winRate) ? 'small' : '' %>"><%= winRate %></b></div>
+</div>
+
+<section class="panel">
+  <h2>Page views and quote requests by day</h2>
+  <% var maxV = Math.max.apply(null, days.map(function (d) { return d.views; }).concat([4])); var bw = 100 / days.length; %>
+  <svg class="chart" viewBox="0 0 100 34" preserveAspectRatio="none" role="img" aria-label="Daily page views for the last 30 days, with quote requests marked">
+    <line x1="0" x2="100" y1="30" y2="30" stroke="#d6d7c4" stroke-width=".3"/>
+    <% days.forEach(function (d, i) { var h = d.views / maxV * 27; %>
+      <rect x="<%= (i * bw + bw * 0.15).toFixed(2) %>" y="<%= (30 - h).toFixed(2) %>" width="<%= (bw * 0.7).toFixed(2) %>" height="<%= Math.max(h, 0.3).toFixed(2) %>" rx=".4" fill="<%= d.leads ? '#2f5d2a' : '#86a857' %>"><title><%= d.d %>: <%= d.views %> views, <%= d.leads %> requests</title></rect>
+    <% }) %>
+  </svg>
+  <p class="legend"><span><i class="k k-bar"></i>Page views (tallest day: <%= Math.max.apply(null, days.map(function (d) { return d.views; })) %>)</span><span><i class="k k-bar k-dark"></i>Day with a quote request</span><span class="muted"><%= days[0].d %> to <%= days[days.length - 1].d %></span></p>
+</section>
+
+<div class="cols">
+  <section class="panel">
+    <h2>Latest leads</h2>
+    <% if (!recent.length) { %><p class="empty">No quote requests yet. They appear here as soon as someone sends the form on the website.</p><% } else { %>
+    <table><thead><tr><th>Name</th><th>Service</th><th>Suburb</th><th>Status</th></tr></thead><tbody>
+      <% recent.forEach(function (l) { %><tr><td><a href="/admin/leads#<%= l.id %>"><%= l.name %></a><small><%= l.phone %></small></td><td><%= l.service || 'Not specified' %></td><td><%= l.suburb %></td><td><span class="st st-<%= l.status %>"><%= l.status %></span></td></tr><% }) %>
+    </tbody></table>
+    <p><a href="/admin/leads">All leads</a></p><% } %>
+  </section>
+  <section class="panel">
+    <h2>Launch checklist</h2>
+    <ul class="check"><% checklist.forEach(function (c) { %><li class="<%= c.done ? 'done' : '' %>"><span aria-hidden="true"><%= c.done ? '✓' : '' %></span><% if (c.done) { %><%= c.text %><% } else { %><a href="<%= c.href %>"><%= c.text %></a><% } %></li><% }) %></ul>
+  </section>
+</div>
+
+<div class="cols">
+  <section class="panel">
+    <h2>Most viewed pages</h2>
+    <% if (!topPages.length) { %><p class="empty">No visits recorded yet.</p><% } else { var mp = topPages[0][1]; %>
+    <ul class="bars"><% topPages.forEach(function (p) { %><li><span><%= p[0] %></span><i style="width:<%= Math.max(p[1] / mp * 100, 2) %>%"></i><b><%= p[1] %></b></li><% }) %></ul><% } %>
+  </section>
+  <section class="panel">
+    <h2>Requests by service</h2>
+    <% if (!topServices.length) { %><p class="empty">No requests yet.</p><% } else { var ms = topServices[0][1]; %>
+    <ul class="bars"><% topServices.forEach(function (p) { %><li><span><%= p[0] %></span><i style="width:<%= Math.max(p[1] / ms * 100, 2) %>%"></i><b><%= p[1] %></b></li><% }) %></ul><% } %>
+  </section>
+</div>
+<%- include('bottom') %>

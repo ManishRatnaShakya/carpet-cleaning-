@@ -1,0 +1,10 @@
+<section class="band">
+  <div class="wrap band-in">
+    <div class="rings rings-sm" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h2><%= typeof ctaTitle !== 'undefined' ? ctaTitle : 'Tell us the rooms. We will send a fixed price.' %></h2>
+    <div class="band-act">
+      <a class="btn btn-light" href="/book<%= typeof ctaQuery !== 'undefined' ? ctaQuery : '' %>">Book online</a>
+      <a class="btn btn-ghost" href="<%= telHref(s.phone) %>">Call <%= s.phone %></a>
+    </div>
+  </div>
+</section>
