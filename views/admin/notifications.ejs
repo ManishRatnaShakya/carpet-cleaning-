@@ -1,6 +1,7 @@
 <%- include('top', { title: 'Notifications' }) %>
 <header class="phead"><h1>Notifications</h1></header>
 <% if (!mailOn) { %><p class="flash flash-bad">Email is not set up on this server, so customers are not receiving these yet. Add the SMTP settings from the README and restart. Until then, phone the customer or send them their booking link yourself.</p><% } %>
+<% if (mailOn) { %><form method="post" action="/admin/notifications/test" class="panel"><input type="hidden" name="_csrf" value="<%= csrf %>"><p>Send a test email to <b><%= to %></b> (the business email in Settings) to check that sending works.</p><button class="btn">Send test email</button></form><% } %>
 <% if (!items.length) { %><p class="empty panel">No notifications yet. One is created each time a booking is requested, quoted, changed, confirmed or cancelled.</p><% } else { %>
 <div class="panel pad0"><table><thead><tr><th>When</th><th>To</th><th>Subject</th><th>Result</th></tr></thead><tbody>
 <% items.forEach(function (n) { %><tr>

@@ -89,7 +89,27 @@ Two customers cannot be confirmed for the same start time. Times are Perth time.
 
 Notifications are emails: request received, quote ready, change received, confirmed, cancelled, completed, and a reminder the day before. The business email in Settings gets one for each new request, change, confirmation and customer cancellation. Every notification is listed under Notifications in the admin panel, marked sent or not sent.
 
-To send real emails, sign up with an email service (Resend, Postmark, Amazon SES, or your domain's mailbox), then set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and MAIL_FROM and restart. Without these, nothing is emailed and the admin panel says so.
+The business email in Settings also gets an email for every contact-form quote request.
+
+To send real emails, set SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASS (and optionally MAIL_FROM) and restart. Without these, nothing is emailed and the admin panel says so. After setting them, use **Send test email** under Notifications in the admin panel; the server log also says whether it could sign in.
+
+### Sending with Gmail
+
+1. Turn on 2-Step Verification for the Gmail account: https://myaccount.google.com/security
+2. Create an app password at https://myaccount.google.com/apppasswords (name it "website"). Google shows a 16-letter password once; copy it.
+3. Set:
+
+   ```
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=465
+   SMTP_USER=yourbusiness@gmail.com
+   SMTP_PASS=the 16-letter app password, without spaces
+   ```
+
+   Emails are sent from that Gmail address (Gmail does not allow another sender, so leave MAIL_FROM empty or set it to the same address). Replies go to the business email in Settings. Gmail allows about 500 emails a day.
+4. Locally, put these in `.env`. On Render, add them under the service's **Environment** tab, then redeploy.
+
+When the business gets its own domain, a sending service such as Resend or Brevo with the domain verified gives better delivery and a sender like bookings@yourdomain.com.au.
 
 Customer photos are kept in DATA_DIR/booking-photos, outside the public folder. They can only be opened with the customer's booking link or from the admin panel, and are deleted when you delete the booking.
 

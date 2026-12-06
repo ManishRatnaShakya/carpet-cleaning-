@@ -14,6 +14,7 @@ const seo = require('./lib/seo');
 const collections = require('./lib/collections');
 const google = require('./lib/google');
 const files = require('./lib/files');
+const mailer = require('./lib/mailer');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -243,8 +244,11 @@ app.post('/contact', (req, res) => {
     res.status(422);
     return render(req, res, 'contact', { services: store.live('services'), form, errors, meta: { title: `Get a Carpet Cleaning Quote | ${s.businessName}`, path: '/contact' } });
   }
-  db.leads.unshift({ id: store.newId(), ...form, status: 'new', notes: '', source: clip(b.source, 120) || '/contact', createdAt: new Date().toISOString() });
+  const lead = { id: store.newId(), ...form, status: 'new', notes: '', source: clip(b.source, 120) || '/contact', createdAt: new Date().toISOString() };
+  db.leads.unshift(lead);
   store.save();
+  mailer.send(s.email, `New quote request: ${form.name}${form.suburb ? ', ' + form.suburb : ''}`,
+    `${form.name} asked for a quote${form.service ? ' for ' + form.service : ''}${form.suburb ? ' in ' + form.suburb : ''}.\n\nPhone: ${form.phone}\nEmail: ${form.email || '(none)'}\n\n${form.message}\n\nOpen your leads: ${baseUrl(req)}/admin/leads`);
   res.redirect('/thank-you');
 });
 
@@ -375,6 +379,7 @@ function checklist() {
   const add = (done, text, href) => out.push({ done, text, href });
   add(s.businessName !== 'FreshWeave Carpet Care', 'Set your business name', '/admin/settings');
   add(!/5550/.test(s.phone) && !/example\.com/.test(s.email), 'Replace the placeholder phone number and email', '/admin/settings');
+  add(mailer.configured, 'Set up email sending so customers get their quotes and confirmations (see the README)', '/admin/notifications');
   add(!!s.siteUrl, 'Enter your live website address so canonical links and the sitemap use it', '/admin/settings');
   add(!!s.street, 'Add your street address, matching your Google Business Profile exactly', '/admin/settings');
   add(!!s.googleProfileUrl, 'Link your Google Business Profile', '/admin/settings');
