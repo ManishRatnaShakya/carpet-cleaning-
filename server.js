@@ -66,6 +66,14 @@ app.use(helmet({
   crossOriginEmbedderPolicy: false
 }));
 app.use(compression());
+// one URL per page: /services/ -> /services (keeps the query string)
+app.use((req, res, next) => {
+  if ((req.method === 'GET' || req.method === 'HEAD') && req.path.length > 1 && req.path.endsWith('/') && !req.path.startsWith('/admin')) {
+    const q = req.originalUrl.slice(req.path.length);
+    return res.redirect(301, req.path.replace(/\/+$/, '') + q);
+  }
+  next();
+});
 app.use('/fonts', express.static(path.join(__dirname, 'public', 'fonts'), { maxAge: '365d', immutable: true }));
 app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '30d' }));
 if (files.enabled) app.get('/uploads/:name', async (req, res, next) => { // images live in Supabase Storage
@@ -153,7 +161,7 @@ app.get('/services', (req, res) => {
   const s = store.db().settings, base = baseUrl(req);
   render(req, res, 'services', {
     services: store.live('services'),
-    meta: { title: `Carpet Cleaning Services ${s.suburb} | ${s.businessName}`, description: `Steam and dry carpet cleaning, end of lease, stain removal, rugs, upholstery and tile cleaning across ${s.suburb}. Fixed quotes from ${s.businessName}.`, schema: [seo.crumbs(base, [['Home', '/'], ['Services', '/services']])] }
+    meta: { title: withBrand(`Carpet Cleaning Services ${s.suburb}`, s), description: `Steam and dry carpet cleaning, end of lease, stain removal, rugs, upholstery and tile cleaning across ${s.suburb}. Fixed quotes from ${s.businessName}.`, schema: [seo.crumbs(base, [['Home', '/'], ['Services', '/services']])] }
   });
 });
 
@@ -172,7 +180,7 @@ app.get('/areas', (req, res) => {
   const s = store.db().settings, base = baseUrl(req);
   render(req, res, 'areas', {
     areas: store.live('areas'),
-    meta: { title: `Suburbs We Clean Across ${s.suburb} | ${s.businessName}`, description: `${s.businessName} cleans carpets across the ${s.suburb} metro area. Find your suburb and get a fixed quote.`, schema: [seo.crumbs(base, [['Home', '/'], ['Service areas', '/areas']])] }
+    meta: { title: withBrand(`Suburbs We Clean Across ${s.suburb}`, s), description: `${s.businessName} cleans carpets across the ${s.suburb} metro area. Find your suburb and get a fixed quote.`, schema: [seo.crumbs(base, [['Home', '/'], ['Service areas', '/areas']])] }
   });
 });
 
@@ -185,7 +193,7 @@ app.get('/carpet-cleaning-:slug', (req, res, next) => {
     a, services, faqs: store.live('faqs').slice(0, 4),
     work: store.live('portfolio').filter((p) => p.suburb === a.name).slice(0, 2),
     nearby: store.live('areas').filter((v) => v.id !== a.id).slice(0, 8),
-    meta: { title: `Carpet Cleaning ${a.name} ${a.postcode || ''} | ${s.businessName}`.replace(/\s+/g, ' '), description: `Carpet steam cleaning, end of lease and stain removal in ${a.name}${a.postcode ? ' ' + a.postcode : ''}. Fixed quotes and a re-clean guarantee from ${s.businessName}.`, schema: [seo.service(s, base, services[0] || { name: 'Carpet cleaning', short: '' }, a.name), seo.crumbs(base, [['Home', '/'], ['Service areas', '/areas'], [a.name, '/carpet-cleaning-' + a.slug]])] }
+    meta: { title: withBrand(`Carpet Cleaning ${a.name} ${a.postcode || ''}`.replace(/\s+/g, ' ').trim(), s), description: `Carpet steam cleaning, end of lease and stain removal in ${a.name}${a.postcode ? ' ' + a.postcode : ''}. Fixed quotes and a re-clean guarantee from ${s.businessName}.`, schema: [seo.service(s, base, services[0] || { name: 'Carpet cleaning', short: '' }, a.name), seo.crumbs(base, [['Home', '/'], ['Service areas', '/areas'], [a.name, '/carpet-cleaning-' + a.slug]])] }
   });
 });
 
@@ -193,7 +201,7 @@ app.get('/our-work', (req, res) => {
   const s = store.db().settings, base = baseUrl(req);
   render(req, res, 'work', {
     work: store.live('portfolio'),
-    meta: { title: `Before and After Carpet Cleaning ${s.suburb} | ${s.businessName}`, description: `Before and after results from carpet, rug and upholstery cleaning jobs across ${s.suburb}.`, schema: [seo.crumbs(base, [['Home', '/'], ['Our work', '/our-work']])] }
+    meta: { title: withBrand(`Before and After Carpet Cleaning ${s.suburb}`, s), description: `Before and after results from carpet, rug and upholstery cleaning jobs across ${s.suburb}.`, schema: [seo.crumbs(base, [['Home', '/'], ['Our work', '/our-work']])] }
   });
 });
 

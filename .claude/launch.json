@@ -17,6 +17,15 @@
         "PORT=3111 DATA_DIR=/private/tmp/claude-501/-Users-manishshakya--claude-spares-spare-W5E6eB/493fc0f6-8847-4707-bd22-763b8f7f8c5e/scratchpad/data ADMIN_EMAIL=preview@example.test ADMIN_PASSWORD=preview-calendar-check-1 node server.js"
       ],
       "port": 3111
+    },
+    {
+      "name": "seo-audit",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "PORT=3222 DATA_DIR=/private/tmp/claude-501/s/937950946427/scratchpad/seo-data ADMIN_EMAIL=preview@example.test node server.js"
+      ],
+      "port": 3222
     }
   ]
 }
