@@ -19,11 +19,11 @@
       "port": 3111
     },
     {
-      "name": "seo-audit",
+      "name": "test-offline",
       "runtimeExecutable": "sh",
       "runtimeArgs": [
         "-c",
-        "PORT=3222 DATA_DIR=/private/tmp/claude-501/s/937950946427/scratchpad/seo-data ADMIN_EMAIL=preview@example.test node server.js"
+        "cd /private/tmp/claude-501/s/937950946427/scratchpad/site-copy && test ! -e .env && env -u SUPABASE_URL -u SUPABASE_SERVICE_ROLE_KEY -u SMTP_HOST PORT=3222 DATA_DIR=/private/tmp/claude-501/s/937950946427/scratchpad/offline-data ADMIN_EMAIL=preview@example.test ADMIN_PASSWORD=offline-test-only-1 node server.js"
       ],
       "port": 3222
     }

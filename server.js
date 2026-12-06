@@ -238,7 +238,7 @@ app.post('/contact', (req, res) => {
   if (form.name.length < 2) errors.name = 'Enter your name.';
   if (form.phone.replace(/\D/g, '').length < 8) errors.phone = 'Enter a phone number we can call you on.';
   if (form.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) errors.email = 'Check the email address.';
-  if (limit('lead:' + req.ip, 5, 1000 * 60 * 10)) errors.name = 'Too many requests from this connection. Call us instead on ' + s.phone + '.';
+  if (!Object.keys(errors).length && limit('lead:' + req.ip, 5, 1000 * 60 * 10)) errors.name = 'Too many requests from this connection. Call us instead on ' + s.phone + '.';
   if (Object.keys(errors).length) {
     res.status(422);
     return render(req, res, 'contact', { services: store.live('services'), form, errors, meta: { title: `Get a Carpet Cleaning Quote | ${s.businessName}`, path: '/contact' } });
